@@ -7,10 +7,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            return;
-        }
-
         if (DB::getDriverName() === 'pgsql') {
             $this->dropStatusCheckConstraints();
 
@@ -28,10 +24,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        if (DB::getDriverName() === 'sqlite') {
-            return;
-        }
-
         if (DB::getDriverName() === 'pgsql') {
             $this->dropStatusCheckConstraints();
 
