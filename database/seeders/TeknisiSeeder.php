@@ -151,7 +151,7 @@ class TeknisiSeeder extends Seeder
         ];
 
         foreach ($teknisis as $teknisi) {
-            Teknisi::create($teknisi);
+            Teknisi::updateOrCreate(['email' => $teknisi['email']], $teknisi);
         }
     }
 }

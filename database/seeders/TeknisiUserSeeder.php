@@ -3,9 +3,9 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
+use App\Models\User;
 
 class TeknisiUserSeeder extends Seeder
 {
@@ -30,7 +30,7 @@ class TeknisiUserSeeder extends Seeder
         ];
 
         foreach ($teknisis as $teknisi) {
-            DB::table('users')->insert([
+            User::updateOrCreate(['email' => $teknisi['email']], [
                 'name' => $teknisi['name'],
                 'email' => $teknisi['email'],
                 'email_verified_at' => $now,
