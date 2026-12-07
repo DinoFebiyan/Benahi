@@ -44,4 +44,36 @@
             </x-primary-button>
         </div>
     </form>
+
+    <!-- Demo Akun -->
+    <div class="mt-6 pt-5 border-t border-gray-200">
+        <p class="text-sm font-medium text-gray-700">{{ __('Akun demo:') }}</p>
+
+        <div class="flex flex-col sm:flex-row gap-2 mt-3">
+            <button type="button"
+                    onclick="fillDemo('admin@benahi.com', 'admin123')"
+                    class="w-full sm:w-auto flex-1 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-md hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                {{ __('Login sebagai Admin') }}
+            </button>
+            <button type="button"
+                    onclick="fillDemo('andi.pratama@benahi.com', '1234567890')"
+                    class="w-full sm:w-auto flex-1 px-4 py-2 text-sm font-semibold text-indigo-700 bg-indigo-100 rounded-md hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                {{ __('Login sebagai Teknisi') }}
+            </button>
+        </div>
+
+        <p class="text-sm text-gray-600 mt-4">
+            {{ __('Untuk login sebagai pengguna, anda bisa') }}
+            <a class="underline text-indigo-600 hover:text-indigo-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+               href="{{ route('register') }}">{{ __('mendaftar terlebih dahulu') }}</a>.
+        </p>
+    </div>
+
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            document.getElementById('password').focus();
+        }
+    </script>
 </x-guest-layout>
