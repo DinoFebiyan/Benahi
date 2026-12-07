@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        if (config('app.env') === 'production') {
+        if (! $this->app->environment('local')) {
             URL::forceScheme('https');
         }
     }
