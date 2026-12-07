@@ -7,5 +7,6 @@ php artisan view:clear
 
 php artisan migrate --force
 php artisan storage:link || true
+php artisan db:seed --force
 
 apache2-foreground
