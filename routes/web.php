@@ -5,7 +5,6 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\TeknisiController;
-use App\Http\Controllers\Auth\PenggunaAuthController;
 use App\Http\Controllers\TeknisiDashboardController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
@@ -34,56 +33,32 @@ Route::middleware(['auth'])->group(function () {
             abort(403, 'Anda tidak memiliki akses.');
         }
         return app(UserDashboardController::class)->index();
-})->middleware(['auth', 'verified'])->name('pengguna.dashboard');
+    })->middleware(['verified'])->name('pengguna.dashboard');
 
-    // ROUTE SPESIFIK harus DULUAN
-    Route::get('/teknisi/data-diri', [TeknisiController::class, 'editDataDiri'])
-        ->name('teknisi.dataDiri')
-        ->middleware('auth');
+    /*
+    |--------------------------------------------------------------------------
+    | Route Spesifik Teknisi (WAJIB di atas /teknisi/{id})
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/dashboard-teknisi', [TeknisiDashboardController::class, 'dashboard'])->name('teknisi.dashboard');
+    Route::get('/teknisi/data-diri', [TeknisiController::class, 'editDataDiri'])->name('teknisi.dataDiri');
+    Route::put('/teknisi/data-diri', [TeknisiController::class, 'updateDataDiri'])->name('teknisi.updateDataDiri');
+    Route::get('/teknisi/riwayat', [TeknisiController::class, 'riwayat'])->name('teknisi.riwayat');
+    Route::get('/teknisi/order/{id}', [TeknisiController::class, 'show'])->whereNumber('id')->name('teknisi.order.show');
+    Route::get('/teknisi/tanggal/{id}', [TeknisiDashboardController::class, 'show'])->whereNumber('id')->name('teknisi.order.showDetailTanggal');
+    Route::put('/teknisi/order/{id}', [TeknisiController::class, 'updateOrder'])->whereNumber('id')->name('teknisi.updateOrder');
 
-    Route::put('/teknisi/data-diri', [TeknisiController::class, 'updateDataDiri'])
-        ->name('teknisi.updateDataDiri')
-        ->middleware('auth');
+    // Baru route detail profil teknisi dengan parameter numerik
+    Route::get('/teknisi/{id}', [TeknisiController::class, 'detail'])
+        ->whereNumber('id')
+        ->name('user.teknisiDetail');
 
-    // Baru route dengan parameter
-    Route::get('/teknisi/{id}', [TeknisiController::class, 'detail'])->name('user.teknisiDetail');
-
-    // Pencarian teknisi
+    // Pencarian & Order Pengguna
     Route::get('/search', [TeknisiController::class, 'search'])->name('user.searchTeknisi');
-
-    // Order teknisi
-    Route::post('/order/{teknisiId}', [OrderController::class, 'store'])->name('user.orderTeknisi');
-
-    // Daftar pesanan user
+    Route::post('/order/{teknisiId}', [OrderController::class, 'store'])->whereNumber('teknisiId')->name('user.orderTeknisi');
     Route::get('/orders', [OrderController::class, 'index'])->name('user.orders');
-
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard Admin
-    |--------------------------------------------------------------------------
-    */
-    Route::get('/dashboard-admin', function () {
-        if (Auth::user()->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki akses.');
-        }
-        return view('admin.dashboard');
-    })->name('admin.dashboard');
-
-    /*
-    |--------------------------------------------------------------------------
-    | Dashboard Teknisi
-    |--------------------------------------------------------------------------
-    */
-    Route::middleware(['auth'])->group(function () {
-        Route::get('/dashboard-teknisi', [TeknisiDashboardController::class, 'dashboard'])->name('teknisi.dashboard');
-        Route::get('/teknisi/riwayat', [TeknisiController::class, 'riwayat'])->name('teknisi.riwayat');
-        Route::get('/teknisi/order/{id}', [TeknisiController::class, 'show'])->name('teknisi.order.show');
-        Route::get('/teknisi/tanggal/{id}', [TeknisiDashboardController::class, 'show'])->name('teknisi.order.showDetailTanggal');
-        Route::put('/teknisi/order/{id}', [TeknisiController::class, 'updateOrder'])->name('teknisi.updateOrder');
-        Route::get('/orders/{id}', [OrderController::class, 'show'])->name('user.orderDetail');
-        Route::post('/orders/{id}/rating', [OrderController::class, 'storeRating'])->name('user.orderRating');
-
-    });
+    Route::get('/orders/{id}', [OrderController::class, 'show'])->whereNumber('id')->name('user.orderDetail');
+    Route::post('/orders/{id}/rating', [OrderController::class, 'storeRating'])->whereNumber('id')->name('user.orderRating');
 
     /*
     |--------------------------------------------------------------------------
@@ -96,9 +71,11 @@ Route::middleware(['auth'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Admin Routes: Tambah Teknisi
+    | Dashboard & Admin Routes
     |--------------------------------------------------------------------------
     */
+    Route::get('/dashboard-admin', [AdminController::class, 'index'])->name('admin.dashboard');
+
     Route::prefix('admin')->group(function () {
         Route::get('/create-teknisi', function () {
             if (Auth::user()->role !== 'admin') {
@@ -113,18 +90,6 @@ Route::middleware(['auth'])->group(function () {
             }
             return app(AdminController::class)->create($request);
         })->name('admin.storeTeknisi');
-
-    });
-
-            Route::middleware(['auth'])->group(function () {
-        Route::post('/create-teknisi', function (Request $request) {
-            if (Auth::user()->role !== 'admin') {
-                abort(403, 'Anda tidak memiliki akses.');
-            }
-            return app(AdminController::class)->create($request);
-        })->name('admin.storeTeknisi');
-
-        Route::get('/dashboard-admin', [AdminController::class, 'index'])->name('admin.dashboard');
     });
 
     /*
