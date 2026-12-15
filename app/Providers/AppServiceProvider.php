@@ -23,6 +23,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('orders')) {
+                \App\Models\Order::where('status', 'pending')
+                    ->whereDate('tanggal_servis', '<', now()->toDateString())
+                    ->update(['status' => 'kadaluarsa']);
+            }
+        } catch (\Exception $e) {
+            // Ignore during setup/migrations
+        }
+
         Mail::extend('brevo', function (array $config = []) {
             return (new BrevoTransportFactory())->create(
                 new Dsn(

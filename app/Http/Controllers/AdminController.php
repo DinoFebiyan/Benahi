@@ -39,21 +39,30 @@ class AdminController extends Controller
             'password' => 'required|min:6',
         ]);
 
-        // Simpan ke tabel users
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => 'teknisi',
-            'email_verified_at' => now(),
-        ]);
+        try {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+                // Simpan ke tabel users
+                User::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'role' => 'teknisi',
+                    'email_verified_at' => now(),
+                ]);
 
-        // Simpan ke tabel teknisis
-        Teknisi::create([
-            'nama'  => $request->name,
-            'email' => $request->email,
-        ]);
+                // Simpan ke tabel teknisis
+                Teknisi::create([
+                    'nama'     => $request->name,
+                    'email'    => $request->email,
+                    'kategori' => 'Umum',
+                ]);
+            });
 
-        return redirect()->route('admin.dashboard')->with('success', 'Teknisi berhasil ditambahkan.');
+            return redirect()->route('admin.dashboard')->with('success', 'Teknisi berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Gagal menyimpan teknisi: ' . $e->getMessage());
+        }
     }
 }

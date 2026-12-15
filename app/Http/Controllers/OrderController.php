@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\OrderPlacedMail;
 use App\Models\Payment;
+use App\Models\Rating;
 
 class OrderController extends Controller
 {
@@ -75,5 +76,32 @@ class OrderController extends Controller
         return $this->hasOne(Payment::class);
     }
 
+    public function storeRating(Request $request, $orderId)
+    {
+        $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'komentar' => 'nullable|string',
+        ]);
 
+        $order = Order::findOrFail($orderId);
+        if ($order->user_id !== Auth::id() || $order->status !== 'selesai') {
+            abort(403, 'Aksi tidak diizinkan.');
+        }
+
+        Rating::updateOrCreate(
+            ['user_id' => Auth::id(), 'teknisi_id' => $order->teknisi_id],
+            [
+                'rating' => $request->rating,
+                'komentar' => $request->komentar,
+            ]
+        );
+
+        $teknisi = $order->teknisi;
+        if ($teknisi) {
+            $teknisi->recalculateRating();
+            $teknisi->save();
+        }
+
+        return back()->with('success', 'Rating dan ulasan berhasil disimpan.');
+    }
 }

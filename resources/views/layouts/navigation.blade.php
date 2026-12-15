@@ -24,6 +24,9 @@
                         <x-nav-link :href="route('teknisi.dashboard')" :active="request()->routeIs('teknisi.dashboard')">
                             Dashboard Teknisi
                         </x-nav-link>
+                        <x-nav-link :href="route('teknisi.riwayat')" :active="request()->routeIs('teknisi.riwayat')">
+                            Riwayat Pengerjaan
+                        </x-nav-link>
                         <x-nav-link :href="route('teknisi.dataDiri')" :active="request()->routeIs('teknisi.dataDiri')">
                             Data Diri
                         </x-nav-link>
@@ -55,7 +58,7 @@
 
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            Profil
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -65,7 +68,7 @@
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                Keluar
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -87,12 +90,31 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('pengguna.dashboard')" :active="request()->routeIs('pengguna.dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-            <x-responsive-nav-link :href="route('user.orders')" :active="request()->routeIs('user.orders')">
-                {{ __('Pesanan Saya') }}
-            </x-responsive-nav-link>
+            @if (Auth::user()->role === 'admin')
+                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                    Dashboard Admin
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.createTeknisi')" :active="request()->routeIs('admin.createTeknisi')">
+                    Tambah Teknisi
+                </x-responsive-nav-link>
+            @elseif (Auth::user()->role === 'teknisi')
+                <x-responsive-nav-link :href="route('teknisi.dashboard')" :active="request()->routeIs('teknisi.dashboard')">
+                    Dashboard Teknisi
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('teknisi.riwayat')" :active="request()->routeIs('teknisi.riwayat')">
+                    Riwayat Pengerjaan
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('teknisi.dataDiri')" :active="request()->routeIs('teknisi.dataDiri')">
+                    Data Diri
+                </x-responsive-nav-link>
+            @else
+                <x-responsive-nav-link :href="route('pengguna.dashboard')" :active="request()->routeIs('pengguna.dashboard')">
+                    Dashboard Pengguna
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('user.orders')" :active="request()->routeIs('user.orders')">
+                    Riwayat Pesanan
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
@@ -104,7 +126,7 @@
 
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+                    Profil
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
@@ -114,7 +136,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        Keluar
                     </x-responsive-nav-link>
                 </form>
             </div>

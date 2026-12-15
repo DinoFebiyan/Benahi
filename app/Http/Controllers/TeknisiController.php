@@ -36,19 +36,39 @@ class TeknisiController extends Controller
         return view('teknisi.data_diri', compact('teknisi'));
     }
 
+    public function riwayat()
+    {
+        $teknisi = Teknisi::where('email', auth()->user()->email)->first();
+
+        if (!$teknisi) {
+            $orders = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10);
+            return view('teknisi.riwayat', compact('orders'));
+        }
+
+        $orders = Order::where('teknisi_id', $teknisi->id)
+            ->whereIn('status', ['selesai', 'kadaluarsa', 'ditolak'])
+            ->with('user', 'payment')
+            ->latest()
+            ->paginate(10);
+
+        return view('teknisi.riwayat', compact('orders'));
+    }
+
     public function updateDataDiri(Request $request)
     {
         $teknisi = Teknisi::where('email', auth()->user()->email)->first();
 
         $request->validate([
             'nama' => 'required|min:3',
+            'pt' => 'nullable|string',
             'telepon' => 'nullable|string',
+            'alamat' => 'nullable|string',
             'kategori' => 'nullable|string',
             'keahlian' => 'nullable|string',
             'deskripsi' => 'nullable|string',
         ]);
 
-        $teknisi->update($request->only(['nama','telepon','kategori','keahlian','deskripsi']));
+        $teknisi->update($request->only(['nama','pt','telepon','alamat','kategori','keahlian','deskripsi']));
 
         return redirect()->route('teknisi.dataDiri')->with('success', 'Data diri berhasil diperbarui.');
     }

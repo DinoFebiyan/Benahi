@@ -79,6 +79,7 @@
             var calendarEl = document.getElementById('calendar');
             var calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
+                locale: 'id',
                 events: @json($events),
             });
             calendar.render();
